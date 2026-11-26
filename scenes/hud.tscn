@@ -1,0 +1,558 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/hud.gd" id="1_hud"]
+
+[sub_resource type="Gradient" id="Gradient_danger"]
+offsets = PackedFloat32Array(0.45, 1)
+colors = PackedColorArray(0.85, 0.08, 0.03, 0, 0.85, 0.08, 0.03, 0.65)
+
+[sub_resource type="GradientTexture2D" id="GradientTexture2D_danger"]
+gradient = SubResource("Gradient_danger")
+width = 256
+height = 256
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(1, 0.5)
+
+[node name="HUD" type="CanvasLayer"]
+process_mode = 3
+script = ExtResource("1_hud")
+
+[node name="Root" type="Control" parent="."]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="DangerVignette" type="TextureRect" parent="Root"]
+unique_name_in_owner = true
+modulate = Color(1, 1, 1, 0)
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = SubResource("GradientTexture2D_danger")
+expand_mode = 1
+
+[node name="Margin" type="MarginContainer" parent="Root"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_constants/margin_left = 24
+theme_override_constants/margin_top = 20
+theme_override_constants/margin_right = 24
+theme_override_constants/margin_bottom = 20
+
+[node name="Layout" type="VBoxContainer" parent="Root/Margin"]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="TopBar" type="HBoxContainer" parent="Root/Margin/Layout"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 12
+
+[node name="LevelPanel" type="PanelContainer" parent="Root/Margin/Layout/TopBar"]
+layout_mode = 2
+size_flags_vertical = 0
+mouse_filter = 2
+theme_type_variation = &"HudPanel"
+
+[node name="VBox" type="VBoxContainer" parent="Root/Margin/Layout/TopBar/LevelPanel"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = -2
+
+[node name="LevelLabel" type="Label" parent="Root/Margin/Layout/TopBar/LevelPanel/VBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"HeaderLabel"
+text = "TASO 1"
+
+[node name="LevelName" type="Label" parent="Root/Margin/Layout/TopBar/LevelPanel/VBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"DimLabel"
+text = "Klassikko"
+
+[node name="Spacer" type="Control" parent="Root/Margin/Layout/TopBar"]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+
+[node name="TimePanel" type="PanelContainer" parent="Root/Margin/Layout/TopBar"]
+layout_mode = 2
+size_flags_vertical = 0
+mouse_filter = 2
+theme_type_variation = &"HudPanel"
+
+[node name="VBox" type="VBoxContainer" parent="Root/Margin/Layout/TopBar/TimePanel"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = -2
+
+[node name="TimeTitle" type="Label" parent="Root/Margin/Layout/TopBar/TimePanel/VBox"]
+layout_mode = 2
+theme_type_variation = &"DimLabel"
+text = "AIKA"
+horizontal_alignment = 2
+
+[node name="TimeValue" type="Label" parent="Root/Margin/Layout/TopBar/TimePanel/VBox"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(84, 0)
+layout_mode = 2
+theme_type_variation = &"NumberLabel"
+text = "0:00"
+horizontal_alignment = 2
+
+[node name="PauseButton" type="Button" parent="Root/Margin/Layout/TopBar"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(68, 68)
+layout_mode = 2
+size_flags_vertical = 0
+tooltip_text = "Tauko (Esc)"
+focus_mode = 0
+theme_type_variation = &"IconButton"
+text = "II"
+
+[node name="Filler" type="Control" parent="Root/Margin/Layout"]
+layout_mode = 2
+size_flags_vertical = 3
+mouse_filter = 2
+
+[node name="BottomBar" type="HBoxContainer" parent="Root/Margin/Layout"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 12
+
+[node name="HelpPanel" type="PanelContainer" parent="Root/Margin/Layout/BottomBar"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 8
+mouse_filter = 2
+theme_type_variation = &"HudPanelSoft"
+
+[node name="HelpLabel" type="Label" parent="Root/Margin/Layout/BottomBar/HelpPanel"]
+layout_mode = 2
+theme_type_variation = &"HelpLabel"
+text = "Vasen hiiri palikan päällä – vedä tai työnnä
+Oikea hiiri / WASD – kääntele kameraa
+Rulla – zoomaa   •   H – piilota ohjeet   •   Esc – tauko"
+
+[node name="Spacer" type="Control" parent="Root/Margin/Layout/BottomBar"]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+
+[node name="WobblePanel" type="PanelContainer" parent="Root/Margin/Layout/BottomBar"]
+custom_minimum_size = Vector2(320, 0)
+layout_mode = 2
+size_flags_vertical = 8
+mouse_filter = 2
+theme_type_variation = &"HudPanel"
+
+[node name="VBox" type="VBoxContainer" parent="Root/Margin/Layout/BottomBar/WobblePanel"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 6
+
+[node name="Row" type="HBoxContainer" parent="Root/Margin/Layout/BottomBar/WobblePanel/VBox"]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="WobbleTitle" type="Label" parent="Root/Margin/Layout/BottomBar/WobblePanel/VBox/Row"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"DimLabel"
+text = "HUOJUNTA"
+
+[node name="WobbleState" type="Label" parent="Root/Margin/Layout/BottomBar/WobblePanel/VBox/Row"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Vakaa"
+horizontal_alignment = 2
+
+[node name="WobbleBar" type="ProgressBar" parent="Root/Margin/Layout/BottomBar/WobblePanel/VBox"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 14)
+layout_mode = 2
+mouse_filter = 2
+max_value = 1.0
+step = 0.0
+show_percentage = false
+
+[node name="GoalBar" type="HBoxContainer" parent="Root"]
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1.0
+offset_top = 20.0
+offset_bottom = 20.0
+grow_horizontal = 2
+mouse_filter = 2
+alignment = 1
+
+[node name="GoalPanel" type="PanelContainer" parent="Root/GoalBar"]
+layout_mode = 2
+size_flags_vertical = 0
+mouse_filter = 2
+theme_type_variation = &"HudPanel"
+
+[node name="VBox" type="VBoxContainer" parent="Root/GoalBar/GoalPanel"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 4
+
+[node name="GoalTitle" type="Label" parent="Root/GoalBar/GoalPanel/VBox"]
+layout_mode = 2
+theme_type_variation = &"DimLabel"
+text = "POISTETUT PALIKAT"
+horizontal_alignment = 1
+
+[node name="GoalRow" type="HBoxContainer" parent="Root/GoalBar/GoalPanel/VBox"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 14
+alignment = 1
+
+[node name="GoalCount" type="Label" parent="Root/GoalBar/GoalPanel/VBox/GoalRow"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"NumberLabel"
+text = "0 / 10"
+
+[node name="GoalIcons" type="HBoxContainer" parent="Root/GoalBar/GoalPanel/VBox/GoalRow"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+theme_override_constants/separation = 5
+
+[node name="Toast" type="Label" parent="Root"]
+unique_name_in_owner = true
+modulate = Color(1, 1, 1, 0)
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1.0
+offset_top = 128.0
+offset_bottom = 168.0
+grow_horizontal = 2
+theme_type_variation = &"ToastLabel"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="CenterMessage" type="Label" parent="Root"]
+unique_name_in_owner = true
+modulate = Color(1, 1, 1, 0)
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+pivot_offset_ratio = Vector2(0.5, 0.5)
+theme_type_variation = &"BigMessageLabel"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="IntroCard" type="CenterContainer" parent="Root"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 9
+anchor_right = 0.42
+anchor_bottom = 1.0
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Panel" type="PanelContainer" parent="Root/IntroCard"]
+custom_minimum_size = Vector2(420, 0)
+layout_mode = 2
+mouse_filter = 2
+
+[node name="VBox" type="VBoxContainer" parent="Root/IntroCard/Panel"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 8
+
+[node name="IntroLevel" type="Label" parent="Root/IntroCard/Panel/VBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"DimLabel"
+text = "TASO 1"
+
+[node name="IntroName" type="Label" parent="Root/IntroCard/Panel/VBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"PanelTitle"
+text = "Klassikko"
+
+[node name="IntroDesc" type="Label" parent="Root/IntroCard/Panel/VBox"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(360, 0)
+layout_mode = 2
+theme_type_variation = &"BodyLabel"
+text = "Kuvaus"
+autowrap_mode = 3
+
+[node name="IntroGoal" type="Label" parent="Root/IntroCard/Panel/VBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"KeyLabel"
+text = "Tavoite: poista 10 palikkaa"
+
+[node name="PauseMenu" type="Control" parent="Root"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Dim" type="ColorRect" parent="Root/PauseMenu"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.02, 0.015, 0.01, 0.6)
+
+[node name="Center" type="CenterContainer" parent="Root/PauseMenu"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Panel" type="PanelContainer" parent="Root/PauseMenu/Center"]
+custom_minimum_size = Vector2(400, 0)
+layout_mode = 2
+
+[node name="VBox" type="VBoxContainer" parent="Root/PauseMenu/Center/Panel"]
+layout_mode = 2
+theme_override_constants/separation = 14
+
+[node name="Title" type="Label" parent="Root/PauseMenu/Center/Panel/VBox"]
+layout_mode = 2
+theme_type_variation = &"PanelTitle"
+text = "TAUKO"
+horizontal_alignment = 1
+
+[node name="ResumeButton" type="Button" parent="Root/PauseMenu/Center/Panel/VBox"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Jatka"
+
+[node name="RestartButton" type="Button" parent="Root/PauseMenu/Center/Panel/VBox"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Aloita alusta"
+
+[node name="PauseMenuButton" type="Button" parent="Root/PauseMenu/Center/Panel/VBox"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Päävalikko"
+
+[node name="WinPanel" type="Control" parent="Root"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Dim" type="ColorRect" parent="Root/WinPanel"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.02, 0.015, 0.01, 0.45)
+
+[node name="Center" type="CenterContainer" parent="Root/WinPanel"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Panel" type="PanelContainer" parent="Root/WinPanel/Center"]
+custom_minimum_size = Vector2(460, 0)
+layout_mode = 2
+pivot_offset_ratio = Vector2(0.5, 0.5)
+
+[node name="VBox" type="VBoxContainer" parent="Root/WinPanel/Center/Panel"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Title" type="Label" parent="Root/WinPanel/Center/Panel/VBox"]
+layout_mode = 2
+theme_type_variation = &"PanelTitle"
+text = "TASO LÄPÄISTY!"
+horizontal_alignment = 1
+
+[node name="Subtitle" type="Label" parent="Root/WinPanel/Center/Panel/VBox"]
+layout_mode = 2
+theme_type_variation = &"BodyLabel"
+text = "Torni pysyi pystyssä. Vakaat kädet!"
+horizontal_alignment = 1
+
+[node name="Stats" type="GridContainer" parent="Root/WinPanel/Center/Panel/VBox"]
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_constants/h_separation = 40
+theme_override_constants/v_separation = 4
+columns = 2
+
+[node name="TimeKey" type="Label" parent="Root/WinPanel/Center/Panel/VBox/Stats"]
+layout_mode = 2
+theme_type_variation = &"BodyLabel"
+text = "Aika"
+
+[node name="WinTime" type="Label" parent="Root/WinPanel/Center/Panel/VBox/Stats"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"KeyLabel"
+text = "0:00"
+horizontal_alignment = 2
+
+[node name="BestKey" type="Label" parent="Root/WinPanel/Center/Panel/VBox/Stats"]
+layout_mode = 2
+theme_type_variation = &"BodyLabel"
+text = "Paras aika"
+
+[node name="WinBest" type="Label" parent="Root/WinPanel/Center/Panel/VBox/Stats"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"KeyLabel"
+text = "0:00"
+horizontal_alignment = 2
+
+[node name="BlocksKey" type="Label" parent="Root/WinPanel/Center/Panel/VBox/Stats"]
+layout_mode = 2
+theme_type_variation = &"BodyLabel"
+text = "Poistetut palikat"
+
+[node name="WinBlocks" type="Label" parent="Root/WinPanel/Center/Panel/VBox/Stats"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"KeyLabel"
+text = "10 / 10"
+horizontal_alignment = 2
+
+[node name="RecordLabel" type="Label" parent="Root/WinPanel/Center/Panel/VBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"KeyLabel"
+text = "★ UUSI ENNÄTYS! ★"
+horizontal_alignment = 1
+
+[node name="NextButton" type="Button" parent="Root/WinPanel/Center/Panel/VBox"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Seuraava taso"
+
+[node name="NextNote" type="Label" parent="Root/WinPanel/Center/Panel/VBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"DimLabel"
+text = "Uusia tornimuotoja tulossa pian!"
+horizontal_alignment = 1
+
+[node name="WinRetryButton" type="Button" parent="Root/WinPanel/Center/Panel/VBox"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Pelaa uudelleen"
+
+[node name="WinMenuButton" type="Button" parent="Root/WinPanel/Center/Panel/VBox"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Päävalikko"
+
+[node name="LosePanel" type="Control" parent="Root"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Dim" type="ColorRect" parent="Root/LosePanel"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.08, 0.01, 0.005, 0.5)
+
+[node name="Center" type="CenterContainer" parent="Root/LosePanel"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Panel" type="PanelContainer" parent="Root/LosePanel/Center"]
+custom_minimum_size = Vector2(460, 0)
+layout_mode = 2
+pivot_offset_ratio = Vector2(0.5, 0.5)
+
+[node name="VBox" type="VBoxContainer" parent="Root/LosePanel/Center/Panel"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Title" type="Label" parent="Root/LosePanel/Center/Panel/VBox"]
+layout_mode = 2
+theme_type_variation = &"PanelTitle"
+theme_override_colors/font_color = Color(1, 0.45, 0.32, 1)
+text = "TORNI KAATUI!"
+horizontal_alignment = 1
+
+[node name="LoseInfo" type="Label" parent="Root/LosePanel/Center/Panel/VBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"BodyLabel"
+text = "Poistit 0 / 10 palikkaa."
+horizontal_alignment = 1
+
+[node name="LoseTip" type="Label" parent="Root/LosePanel/Center/Panel/VBox"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(400, 0)
+layout_mode = 2
+theme_type_variation = &"DimLabel"
+text = "Vinkki"
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="LoseRetryButton" type="Button" parent="Root/LosePanel/Center/Panel/VBox"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Yritä uudelleen"
+
+[node name="LoseMenuButton" type="Button" parent="Root/LosePanel/Center/Panel/VBox"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Päävalikko"

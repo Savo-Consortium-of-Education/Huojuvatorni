@@ -1,0 +1,261 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/main_menu.gd" id="1_menu"]
+[ext_resource type="PackedScene" path="res://scenes/stage.tscn" id="2_stage"]
+[ext_resource type="Script" path="res://scripts/tower.gd" id="3_tower"]
+[ext_resource type="Script" path="res://scripts/orbit_camera.gd" id="4_camera"]
+
+[sub_resource type="Gradient" id="Gradient_side"]
+offsets = PackedFloat32Array(0, 0.5, 1)
+colors = PackedColorArray(0.03, 0.02, 0.015, 0.9, 0.03, 0.02, 0.015, 0.6, 0.03, 0.02, 0.015, 0)
+
+[sub_resource type="GradientTexture2D" id="GradientTexture2D_side"]
+gradient = SubResource("Gradient_side")
+width = 512
+height = 4
+fill_from = Vector2(0, 0.5)
+fill_to = Vector2(1, 0.5)
+
+[node name="MainMenu" type="Node3D"]
+script = ExtResource("1_menu")
+
+[node name="Stage" parent="." instance=ExtResource("2_stage")]
+
+[node name="Tower" type="Node3D" parent="."]
+script = ExtResource("3_tower")
+decorative = true
+
+[node name="Camera" type="Camera3D" parent="."]
+transform = Transform3D(0.819152, -0.158207, 0.551275, 0, 0.961262, 0.275637, -0.573576, -0.225945, 0.787299, 6.2, 5.6, 8.8)
+current = true
+h_offset = -2.6
+fov = 50.0
+script = ExtResource("4_camera")
+focus_height = 2.9
+distance = 12.0
+yaw_degrees = 20.0
+pitch_degrees = -12.0
+auto_rotate_speed = 7.0
+input_enabled = false
+
+[node name="UI" type="CanvasLayer" parent="."]
+
+[node name="Root" type="Control" parent="UI"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="SideShade" type="TextureRect" parent="UI/Root"]
+layout_mode = 1
+anchors_preset = 9
+anchor_right = 0.62
+anchor_bottom = 1.0
+grow_vertical = 2
+mouse_filter = 2
+texture = SubResource("GradientTexture2D_side")
+expand_mode = 1
+
+[node name="Margin" type="MarginContainer" parent="UI/Root"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_constants/margin_left = 90
+theme_override_constants/margin_top = 56
+theme_override_constants/margin_right = 60
+theme_override_constants/margin_bottom = 40
+
+[node name="Content" type="VBoxContainer" parent="UI/Root/Margin"]
+layout_mode = 2
+size_flags_horizontal = 0
+mouse_filter = 2
+theme_override_constants/separation = 0
+
+[node name="TitleTop" type="Label" parent="UI/Root/Margin/Content"]
+unique_name_in_owner = true
+layout_mode = 2
+pivot_offset_ratio = Vector2(0.5, 1)
+theme_type_variation = &"TitleLabel"
+text = "HUOJUVA"
+
+[node name="TitleBottom" type="Label" parent="UI/Root/Margin/Content"]
+unique_name_in_owner = true
+layout_mode = 2
+pivot_offset_ratio = Vector2(0.5, 1)
+theme_type_variation = &"TitleLabelAccent"
+theme_override_constants/line_spacing = -30
+text = "TORNI"
+
+[node name="Subtitle" type="Label" parent="UI/Root/Margin/Content"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"SubtitleLabel"
+text = "Fysiikkapeli vakaille käsille"
+
+[node name="Gap" type="Control" parent="UI/Root/Margin/Content"]
+custom_minimum_size = Vector2(0, 40)
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Buttons" type="VBoxContainer" parent="UI/Root/Margin/Content"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(340, 0)
+layout_mode = 2
+size_flags_horizontal = 0
+theme_override_constants/separation = 14
+
+[node name="PlayButton" type="Button" parent="UI/Root/Margin/Content/Buttons"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"BigButton"
+text = "PELAA"
+
+[node name="HowToButton" type="Button" parent="UI/Root/Margin/Content/Buttons"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"BigButton"
+text = "OHJEET"
+
+[node name="QuitButton" type="Button" parent="UI/Root/Margin/Content/Buttons"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"BigButton"
+text = "LOPETA"
+
+[node name="BestLabel" type="Label" parent="UI/Root/Margin/Content"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"KeyLabel"
+
+[node name="Filler" type="Control" parent="UI/Root/Margin/Content"]
+layout_mode = 2
+size_flags_vertical = 3
+mouse_filter = 2
+
+[node name="Footer" type="Label" parent="UI/Root/Margin/Content"]
+layout_mode = 2
+theme_type_variation = &"DimLabel"
+text = "Prototyyppi v0.1   •   F11 = koko näyttö"
+
+[node name="HowToPanel" type="Control" parent="UI/Root"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Dim" type="ColorRect" parent="UI/Root/HowToPanel"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.02, 0.015, 0.01, 0.65)
+
+[node name="Center" type="CenterContainer" parent="UI/Root/HowToPanel"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Panel" type="PanelContainer" parent="UI/Root/HowToPanel/Center"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(660, 0)
+layout_mode = 2
+pivot_offset_ratio = Vector2(0.5, 0.5)
+
+[node name="VBox" type="VBoxContainer" parent="UI/Root/HowToPanel/Center/Panel"]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="Title" type="Label" parent="UI/Root/HowToPanel/Center/Panel/VBox"]
+layout_mode = 2
+theme_type_variation = &"PanelTitle"
+text = "OHJEET"
+horizontal_alignment = 1
+
+[node name="Body" type="Label" parent="UI/Root/HowToPanel/Center/Panel/VBox"]
+custom_minimum_size = Vector2(600, 0)
+layout_mode = 2
+theme_type_variation = &"BodyLabel"
+text = "Poista tornista palikoita kaatamatta sitä. Kun tavoitemäärä on poistettu ja torni pysyy pystyssä vielä kolme sekuntia, taso on läpäisty.
+
+Osa palikoista on löysiä ja liukuu helposti ulos. Tiukat palikat kantavat yläpuolista kerrosta – jos vedät niitä, koko torni liikkuu mukana. Ylimmän kerroksen palikoihin ei saa koskea."
+autowrap_mode = 3
+
+[node name="Controls" type="GridContainer" parent="UI/Root/HowToPanel/Center/Panel/VBox"]
+layout_mode = 2
+theme_override_constants/h_separation = 28
+theme_override_constants/v_separation = 6
+columns = 2
+
+[node name="Key1" type="Label" parent="UI/Root/HowToPanel/Center/Panel/VBox/Controls"]
+layout_mode = 2
+theme_type_variation = &"KeyLabel"
+text = "Vasen hiiri + veto"
+
+[node name="Desc1" type="Label" parent="UI/Root/HowToPanel/Center/Panel/VBox/Controls"]
+layout_mode = 2
+theme_type_variation = &"BodyLabel"
+text = "Tartu palikkaan ja vedä tai työnnä sitä"
+
+[node name="Key2" type="Label" parent="UI/Root/HowToPanel/Center/Panel/VBox/Controls"]
+layout_mode = 2
+theme_type_variation = &"KeyLabel"
+text = "Oikea hiiri + veto"
+
+[node name="Desc2" type="Label" parent="UI/Root/HowToPanel/Center/Panel/VBox/Controls"]
+layout_mode = 2
+theme_type_variation = &"BodyLabel"
+text = "Kääntele kameraa tornin ympäri"
+
+[node name="Key3" type="Label" parent="UI/Root/HowToPanel/Center/Panel/VBox/Controls"]
+layout_mode = 2
+theme_type_variation = &"KeyLabel"
+text = "Rulla  /  Q, E"
+
+[node name="Desc3" type="Label" parent="UI/Root/HowToPanel/Center/Panel/VBox/Controls"]
+layout_mode = 2
+theme_type_variation = &"BodyLabel"
+text = "Zoomaa lähemmäs tai kauemmas"
+
+[node name="Key4" type="Label" parent="UI/Root/HowToPanel/Center/Panel/VBox/Controls"]
+layout_mode = 2
+theme_type_variation = &"KeyLabel"
+text = "WASD  /  nuolet"
+
+[node name="Desc4" type="Label" parent="UI/Root/HowToPanel/Center/Panel/VBox/Controls"]
+layout_mode = 2
+theme_type_variation = &"BodyLabel"
+text = "Kierrä kameraa, nosta ja laske katsekorkeutta"
+
+[node name="Key5" type="Label" parent="UI/Root/HowToPanel/Center/Panel/VBox/Controls"]
+layout_mode = 2
+theme_type_variation = &"KeyLabel"
+text = "Esc"
+
+[node name="Desc5" type="Label" parent="UI/Root/HowToPanel/Center/Panel/VBox/Controls"]
+layout_mode = 2
+theme_type_variation = &"BodyLabel"
+text = "Tauko"
+
+[node name="CloseHowToButton" type="Button" parent="UI/Root/HowToPanel/Center/Panel/VBox"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(220, 0)
+layout_mode = 2
+size_flags_horizontal = 4
+text = "Selvä!"

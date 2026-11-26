@@ -1,0 +1,27 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/game_level.gd" id="1_level"]
+[ext_resource type="PackedScene" path="res://scenes/stage.tscn" id="2_stage"]
+[ext_resource type="Script" path="res://scripts/tower.gd" id="3_tower"]
+[ext_resource type="Script" path="res://scripts/orbit_camera.gd" id="4_camera"]
+[ext_resource type="Script" path="res://scripts/grabber.gd" id="5_grabber"]
+[ext_resource type="PackedScene" path="res://scenes/hud.tscn" id="6_hud"]
+
+[node name="Game" type="Node3D"]
+script = ExtResource("1_level")
+
+[node name="Stage" parent="." instance=ExtResource("2_stage")]
+
+[node name="Tower" type="Node3D" parent="."]
+script = ExtResource("3_tower")
+
+[node name="Camera" type="Camera3D" parent="."]
+transform = Transform3D(0.819152, -0.158207, 0.551275, 0, 0.961262, 0.275637, -0.573576, -0.225945, 0.787299, 5.2, 5.2, 7.5)
+current = true
+fov = 50.0
+script = ExtResource("4_camera")
+
+[node name="Grabber" type="Node" parent="."]
+script = ExtResource("5_grabber")
+
+[node name="HUD" parent="." instance=ExtResource("6_hud")]

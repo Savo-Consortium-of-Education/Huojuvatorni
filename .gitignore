@@ -1,0 +1,12 @@
+# Godot 4+ specific ignores
+.godot/
+/android/
+
+# Vientipaketit
+/build/
+/export/
+
+# Käyttöjärjestelmän roskat
+Thumbs.db
+desktop.ini
+.DS_Store
