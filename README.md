@@ -89,6 +89,7 @@ Hyvä tuntuma vaati muutaman säädön, jotka kannattaa säilyttää:
 - Fysiikka päivittyy **120 Hz**:n taajuudella, ja Joltin solver-askeleet ovat 16 / 4 (`project.godot`).
 - Joltin `penetration_slop` on **0.002**. Oletusarvo 0.02 "nielee" löysien palikoiden 13 mm:n korkeuseron, jolloin nekin jäävät jumiin.
 - Kerrokseen ei arvota kahta ohutta reunapalikkaa. Silloin yläpuolinen kerros keinuisi keskipalikan varassa ja koko torni kallistuisi heti alussa.
+- Löysiä palikoita arvotaan aina vähintään tavoite + 2, joten satunnainen torni ei ole koskaan mahdoton.
 - Palikkaa vetää "käsi", jonka voima on rajattu 12-kertaiseksi palikan painoon nähden (`block.gd`). Siksi tiukka palikka ei
   liiku, vaan torni alkaa huojua.
 

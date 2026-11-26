@@ -56,7 +56,8 @@ func _on_play_pressed() -> void:
 
 
 func _on_quit_pressed() -> void:
-	get_tree().quit()
+	buttons.process_mode = Node.PROCESS_MODE_DISABLED
+	Game.quit_game()
 
 
 func _show_howto(open: bool) -> void:

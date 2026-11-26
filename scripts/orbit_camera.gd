@@ -95,6 +95,7 @@ func _unhandled_input(event: InputEvent) -> void:
 				if event.pressed:
 					_target_distance = clampf(_target_distance * 1.1, min_distance, max_distance)
 	elif event is InputEventMouseMotion:
+		_refresh_drag_flags()
 		if _orbit_drag or left_drag_orbit:
 			_target_yaw -= event.relative.x * 0.006 * mouse_sensitivity
 			_target_pitch = clampf(_target_pitch - event.relative.y * 0.005 * mouse_sensitivity,
@@ -103,7 +104,19 @@ func _unhandled_input(event: InputEvent) -> void:
 			_target_height = clampf(_target_height + event.relative.y * 0.012, 0.3, max_focus_height)
 
 
+## Napin vapautus voi jäädä saamatta (GUI nappasi sen, nappi päästettiin tauon aikana),
+## joten raahaus lopetetaan, jos nappi ei oikeasti ole enää pohjassa.
+func _refresh_drag_flags() -> void:
+	if _orbit_drag and not Input.is_mouse_button_pressed(MOUSE_BUTTON_RIGHT):
+		_orbit_drag = false
+	if _height_drag and not Input.is_mouse_button_pressed(MOUSE_BUTTON_MIDDLE):
+		_height_drag = false
+	if left_drag_orbit and not Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT):
+		left_drag_orbit = false
+
+
 func _process(delta: float) -> void:
+	_refresh_drag_flags()
 	if input_enabled:
 		_target_yaw += Input.get_axis("cam_left", "cam_right") * 1.6 * delta
 		_target_height = clampf(_target_height + Input.get_axis("cam_down", "cam_up") * 2.5 * delta,

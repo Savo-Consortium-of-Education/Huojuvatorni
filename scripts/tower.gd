@@ -54,11 +54,30 @@ func build(cfg: Dictionary, seed_value: int = 0) -> void:
 	var length := block_size.x
 	var height := block_size.y
 	var width := block_size.z
+
+	# Arvotaan ensin kaikkien kerrosten palikoiden korkeudet. Varmistetaan, että löysiä
+	# (ohuita) palikoita on vähintään tavoite + 2, ettei satunnainen torni ole mahdoton.
+	var all_heights: Array = []
+	for layer in layer_count:
+		all_heights.append(_layer_heights(rng, layer, height))
+	var playable_layers := layer_count - locked_layers
+	var min_loose: int = mini(int(cfg.get("goal", 10)) + 2, playable_layers)
+	var guard := 0
+	while _count_thin(all_heights, playable_layers, height) < min_loose and guard < 200:
+		guard += 1
+		var heights_in_layer: Array[float] = all_heights[rng.randi_range(0, playable_layers - 1)]
+		if heights_in_layer.min() < height - 0.001:
+			continue  # kerroksessa on jo löysä palikka
+		var middle := int(per_layer * 0.5)
+		heights_in_layer[middle] = height - THIN_AMOUNT  # keskimmäinen löysäksi
+		if not _supports_center(heights_in_layer, height):
+			heights_in_layer[middle] = height  # tuenta jäisi yksipuoliseksi -> perutaan
+
 	var y := 0.0
 	for layer in layer_count:
 		var yaw := 0.0 if layer % 2 == 0 else PI * 0.5
 		var base_basis := Basis(Vector3.UP, yaw)
-		var heights := _layer_heights(rng, layer, height)
+		var heights: Array[float] = all_heights[layer]
 		for i in per_layer:
 			var h: float = heights[i]
 			var block: Block = BlockScene.instantiate()
@@ -126,9 +145,11 @@ func get_max_speed() -> float:
 
 
 ## Onko pelaajan vetämä palikka kokonaan tornin ulkopuolella?
+## Raja = puolikas palikan pituutta + ristikkäisten kerrosten puolikas leveys + pieni vara.
 func is_pulled_out(block: Block) -> bool:
 	var rel := block.global_position - global_position
-	return absf(rel.dot(block.hold_axis)) > block_size.x * 0.95
+	var footprint_half := (per_layer * block_size.z + (per_layer - 1) * SIDE_GAP) * 0.5
+	return absf(rel.dot(block.hold_axis)) > block_size.x * 0.5 + footprint_half + 0.02
 
 
 ## Palikka on otettu tornista: lasketaan ja animoidaan pois.
@@ -212,17 +233,38 @@ func _layer_heights(rng: RandomNumberGenerator, layer: int, full: float) -> Arra
 		else:
 			heights[0 if rng.randf() < 0.5 else 2] = thin  # toinen reunoista löysä
 	else:
-		# Yleinen tapaus muille tornimuodoille: ohennetaan muutama, vähintään kaksi jää kantamaan.
-		var order := range(per_layer)
-		for i in range(order.size() - 1, 0, -1):
-			var j := rng.randi_range(0, i)
-			var tmp: int = order[i]
-			order[i] = order[j]
-			order[j] = tmp
-		var count := rng.randi_range(0, maxi(0, per_layer - 2))
-		for k in count:
-			heights[order[k]] = thin
+		# Yleinen tapaus muille tornimuodoille: ohennetaan muutama palikka, mutta kantavien
+		# (täysikokoisten) palikoiden pitää ulottua keskilinjan molemmin puolin, muuten
+		# yläpuolinen kerros kallistuu heti alussa. Kelvoton arvonta yritetään uudelleen.
+		for attempt in 10:
+			var candidate: Array[float] = []
+			candidate.resize(per_layer)
+			candidate.fill(full)
+			var count := rng.randi_range(0, maxi(0, per_layer - 2))
+			for k in count:
+				candidate[rng.randi_range(0, per_layer - 1)] = thin
+			if _supports_center(candidate, full):
+				heights = candidate
+				break
 	return heights
+
+
+## Ulottuvatko kerroksen täysikokoiset (kantavat) palikat keskilinjan molemmin puolin?
+func _supports_center(heights: Array[float], full: float) -> bool:
+	var center := (per_layer - 1) * 0.5
+	var first_full := heights.find(full)
+	var last_full := heights.rfind(full)
+	return first_full != -1 and first_full <= center and last_full >= center
+
+
+## Montako ohutta palikkaa on kerroksissa 0..layers-1.
+func _count_thin(all_heights: Array, layers: int, full: float) -> int:
+	var count := 0
+	for layer in layers:
+		for h: float in all_heights[layer]:
+			if h < full - 0.001:
+				count += 1
+	return count
 
 
 func _random_tint(rng: RandomNumberGenerator) -> Color:

@@ -18,6 +18,8 @@ const SETTLE_MIN := 0.8        # asettumisen vähimmäisaika (s)
 const SETTLE_MAX := 3.0        # enimmäisaika, jonka jälkeen peli alkaa joka tapauksessa
 const SETTLE_CALM_TIME := 0.3  # kuinka kauan tornin pitää olla levossa
 const SETTLE_CALM_SPEED := 0.03
+const WIN_CALM_SPEED := 0.12     # voitto vasta, kun mikään palikka ei liiku tätä nopeammin
+const WIN_CALM_MAX_WAIT := 8.0   # turvaraja, jos torni ei millään asetu (eikä kaadu)
 
 @onready var tower: Node3D = $Tower
 @onready var camera: Camera3D = $Camera
@@ -33,6 +35,7 @@ var _settle_time := 0.0
 var _calm_time := 0.0
 var _verify_left := 0.0
 var _last_countdown := -1
+var _calm_wait := 0.0
 var _tight_warning_cooldown := 0.0
 var _tight_time := 0.0
 
@@ -108,7 +111,15 @@ func _process(delta: float) -> void:
 			hud.show_center(str(n), Color(1, 0.9, 0.6), 0.5)
 			Game.play_sfx("tick")
 		if _verify_left <= 0.0:
-			_win()
+			# Voitto vasta, kun torni on levossa. Kaatumisen tunnistus on päällä koko odotuksen ajan,
+			# joten kaatumassa oleva torni johtaa häviöön eikä voittoon.
+			var calm: bool = tower.get_max_speed() < WIN_CALM_SPEED and tower.wobble < 0.35
+			if calm or _calm_wait >= WIN_CALM_MAX_WAIT:
+				_win()
+			else:
+				if _calm_wait == 0.0:
+					hud.show_toast("Torni huojuu vielä – odotetaan…", Color(1, 0.8, 0.45), 1.6)
+				_calm_wait += delta
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -151,6 +162,7 @@ func _on_block_taken(block: RigidBody3D, total: int) -> void:
 		grabber.enabled = false
 		_verify_left = VERIFY_DURATION
 		_last_countdown = -1
+		_calm_wait = 0.0
 		hud.show_toast("Tavoite täynnä! Pysyykö torni pystyssä?", Color(1, 0.85, 0.45), 2.6)
 
 

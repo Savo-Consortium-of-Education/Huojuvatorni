@@ -27,6 +27,7 @@ var _impact_players: Array[AudioStreamPlayer] = []
 var _impact_next := 0
 var _impact_times: Array[int] = []
 var _sound_task := -1
+var _quitting := false
 
 
 func _ready() -> void:
@@ -37,14 +38,57 @@ func _ready() -> void:
 	_create_fade()
 	_create_audio()
 	_sound_task = WorkerThreadPool.add_task(_generate_sounds, false, "Huojuvatorni: syntetisoidaan äänet")
+	# Ikkunan sulkeminen kulkee quit_game()-funktion kautta, jotta äänet ehditään siivota.
+	get_tree().auto_accept_quit = false
 
 
 func _exit_tree() -> void:
 	# Odotetaan äänisäie loppuun, ettei se yritä palata jo vapautettuun olioon.
 	_finish_sound_task()
+	_stop_all_sounds()
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_WM_CLOSE_REQUEST:
+		quit_game()
+
+
+## Lopettaa pelin hallitusti. Jos jokin ääni soi vielä lopetushetkellä, Godot varoittaa
+## "ObjectDB instances were leaked at exit". Siksi uudet äänet estetään heti (_quitting),
+## soivat pysäytetään ja äänipalvelimelle annetaan hetki aikaa vapauttaa ne.
+## Ajastimet eivät välitä tauosta eivätkä time_scalesta.
+func quit_game() -> void:
+	if _quitting:
+		return
+	_quitting = true
+	_fade.mouse_filter = Control.MOUSE_FILTER_STOP
+	await _wait_real_ms(150)  # viimeinen ääni (esim. napsautus) saa soida loppuun
+	_stop_all_sounds()
+	await _wait_real_ms(150)  # äänipalvelin vapauttaa pysäytetyt toistot
+	get_tree().quit()
+
+
+## Odottaa todellista aikaa (ei pelin aikaa), koska äänipalvelin toimii reaaliajassa.
+func _wait_real_ms(ms: int) -> void:
+	var end := Time.get_ticks_msec() + ms
+	while Time.get_ticks_msec() < end:
+		await get_tree().process_frame
+
+
+func _stop_all_sounds() -> void:
 	for child in get_children():
 		if child is AudioStreamPlayer:
 			child.stop()
+
+
+func _input(event: InputEvent) -> void:
+	# Kohtausvaihdon aikana ei käsitellä näppäimiä eikä hiiren nappeja (esim. Esc purkaisi tauon).
+	if _changing_scene and (event is InputEventKey or event is InputEventMouseButton or event is InputEventJoypadButton):
+		get_viewport().set_input_as_handled()
+
+
+func is_changing_scene() -> bool:
+	return _changing_scene
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -81,6 +125,7 @@ func change_scene(path: String) -> void:
 		return
 	_changing_scene = true
 	_fade.mouse_filter = Control.MOUSE_FILTER_STOP
+	get_viewport().gui_release_focus()
 	var fade_out := create_tween()
 	fade_out.tween_property(_fade, "color:a", 1.0, 0.35)
 	await fade_out.finished
@@ -141,7 +186,7 @@ func _save() -> void:
 
 func play_ui(sound_name: String) -> void:
 	var stream: AudioStream = _sounds.get(sound_name)
-	if stream == null:
+	if stream == null or _quitting:
 		return
 	_ui_player.stream = stream
 	_ui_player.volume_db = -10.0 if sound_name == "hover" else -4.0
@@ -150,7 +195,7 @@ func play_ui(sound_name: String) -> void:
 
 func play_sfx(sound_name: String, volume_db := 0.0, pitch := 1.0) -> void:
 	var stream: AudioStream = _sounds.get(sound_name)
-	if stream == null:
+	if stream == null or _quitting:
 		return
 	var player: AudioStreamPlayer = _fx_players[0]
 	for candidate in _fx_players:
@@ -166,7 +211,7 @@ func play_sfx(sound_name: String, volume_db := 0.0, pitch := 1.0) -> void:
 ## Puinen kopsahdus. strength = törmäysnopeus (m/s), pitch_hint muuttaa sävelkorkeutta.
 func play_impact(strength: float, pitch_hint := 1.0) -> void:
 	var stream: AudioStream = _sounds.get("knock")
-	if stream == null:
+	if stream == null or _quitting:
 		return
 	# Rajoitetaan samanaikaisia ääniä, ettei romahdus kuulosta pelkältä kohinalta.
 	var now := Time.get_ticks_msec()

@@ -57,7 +57,11 @@ func release() -> void:
 	grabbed = null
 	if is_instance_valid(block) and not block.removed:
 		block.end_hold()
-		block.set_highlight(Block.Highlight.NONE)
+		# Jos hiiri on yhä palikan päällä, palautetaan hover-korostus.
+		if block == hovered:
+			block.set_highlight(Block.Highlight.LOCKED if block.locked else Block.Highlight.HOVER)
+		else:
+			block.set_highlight(Block.Highlight.NONE)
 	_update_cursor()
 	grab_ended.emit(block)
 
@@ -90,12 +94,21 @@ func _unhandled_input(event: InputEvent) -> void:
 				release()
 				get_viewport().set_input_as_handled()
 	elif event is InputEventMouseMotion and grabbed:
+		# Suunta lasketaan joka kerta uudelleen: kamera voi liikkua kesken vedon.
+		_axis_screen = _compute_axis_screen(grabbed.global_position, grabbed.hold_axis)
 		var along: float = event.relative.dot(_axis_screen) / _axis_screen.length_squared()
 		grabbed.hold_target += along * mouse_sensitivity
 		_clamp_target()
 
 
 func _physics_process(_delta: float) -> void:
+	# Napin vapautus voi jäädä saamatta (GUI nappasi sen, nappi päästettiin tauon aikana...),
+	# joten tarkistetaan napin todellinen tila.
+	if not Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT):
+		if grabbed:
+			release()
+		if camera and camera.left_drag_orbit:
+			camera.left_drag_orbit = false
 	if grabbed:
 		if not is_instance_valid(grabbed) or grabbed.removed:
 			grabbed = null
